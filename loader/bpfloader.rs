@@ -372,13 +372,28 @@ const KERNEL_WAKELOCK_DURATION_FILE: BpfFileDesc = BpfFileDesc {
     ..BPF_FILE_DESC_DEFAULT
 };
 
+const BINDER_PROBE_FILE: BpfFileDesc = BpfFileDesc {
+    filename: "/system/etc/bpf/binderProbe.bpf",
+    prefix: "binderprobe/",
+    maps: &[MapDesc::new(GID_SYSTEM, PERM_GRO, "events")],
+    progs: &[
+        ProgDesc {
+            auto_attach: true,
+            ..ProgDesc::new(GID_SYSTEM, "tracepoint/sched/sched_switch")
+        },
+    ],
+    ..BPF_FILE_DESC_DEFAULT
+};
+
+
+
 const KERNEL_WAKELOCK_DURATION_TEST_FILE: BpfFileDesc = BpfFileDesc {
     filename: "system/etc/bpf/kernelWakelockDurationTest.bpf",
     prefix: "kernelwakelockduration/",
     skip_on_user: true,
     maps: &[MapDesc::new(GID_SYSTEM, PERM_GRO, "program_state")],
     progs: &[
-        ProgDesc::new(GID_SYSTEM, "tracepoint_power_wakeup_source_activate"),
+        ProgDesc::new(GID_SYSTEM, "tracepoint/sched/sched_switch"),
         ProgDesc::new(GID_SYSTEM, "tracepoint_power_wakeup_source_deactivate"),
     ],
     ..BPF_FILE_DESC_DEFAULT
@@ -712,6 +727,10 @@ fn get_file_vec() -> Vec<BpfFileDesc> {
     if android_bpfprogs_flags::load_bpf_lock_contention() {
         file_vec.push(LOCK_CONTENTION_FILE);
     }
+
+    // TODO: Check flags?
+    file_vec.push(BINDER_PROBE_FILE);
+
 
     #[cfg(target_arch = "x86_64")]
     if backstage_power_flags::x86_cpu_energy_attribution() {

@@ -110,6 +110,7 @@ rust_binary {
         "timeInState.bpf",
         "dmabufIter.bpf",
         "bpfLockContention.bpf",
+        "binderProbe.bpf",
     ],
     arch: {
         x86_64: {
@@ -123,6 +124,7 @@ rust_binary {
             required: [
                 "bpftool",
                 "bpfRingbufProg.bpf",
+                "binderProbe.bpf",
                 "kernelWakelockDurationTest.bpf",
             ],
         },
